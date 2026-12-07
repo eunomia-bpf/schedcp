@@ -50,14 +50,16 @@ impl PersistentStorage {
                 warn!("Creating backup and starting with new store");
                 
                 // Create backup of corrupted file
-                let backup_path = self.file_path.with_extension(
-                    format!("backup.{}",
-                        std::time::SystemTime::now()
-                            .duration_since(std::time::UNIX_EPOCH)
-                            .unwrap()
-                            .as_secs()
-                    )
-                );
+                // Append to the full file name so `store.json` backs up to
+                // `store.json.backup.<secs>`; `with_extension` would drop `.json`.
+                let mut backup_name = self.file_path.clone().into_os_string();
+                backup_name.push(format!(".backup.{}",
+                    std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .unwrap()
+                        .as_secs()
+                ));
+                let backup_path = PathBuf::from(backup_name);
                 fs::copy(&self.file_path, &backup_path)?;
                 
                 Ok(WorkloadStore::new())

@@ -161,6 +161,22 @@ Artifact for reproducing results from **"Towards Agentic OS: An LLM Agent Framew
     - Prompt and testcases: [workloads/processing/scripts](workloads/processing/scripts)
     - Generated schedulers: [workloads/processing/schedulers](workloads/processing/schedulers)
 
+## Citation
+
+If you use SchedCP in your research, please cite:
+
+```bibtex
+@misc{zheng2025schedcp,
+  title         = {Towards Agentic OS: An LLM Agent Framework for Linux Schedulers},
+  author        = {Yusheng Zheng and Yanpeng Hu and Wei Zhang and Dan Williams and Andi Quinn},
+  year          = {2025},
+  eprint        = {2509.01245},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.OS},
+  url           = {https://arxiv.org/abs/2509.01245}
+}
+```
+
 ## Related Projects
 
 - [sched-ext](https://github.com/sched-ext/scx) - Linux kernel BPF scheduler framework

@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate .gitmodules and scheduler metadata
+        run: |
+          python3 - <<'PY'
+          import configparser, json, pathlib, py_compile
+          cfg = configparser.ConfigParser()
+          cfg.read(".gitmodules")
+          for sec in cfg.sections():
+              path = cfg[sec].get("path", "")
+              assert path and not path.startswith("/"), f"Invalid submodule path in {sec}: {path}"
+          data = json.loads(pathlib.Path("scheduler/schedulers.json").read_text())
+          assert data, "scheduler/schedulers.json is empty"
+          for pyf in pathlib.Path("scheduler").glob("*.py"):
+              py_compile.compile(str(pyf), doraise=True)
+          print(f"Validated {len(cfg.sections())} submodules and scheduler metadata")
+          PY
+
+      - name: Build and test mcp crate
+        working-directory: mcp
+        run: |
+          cargo check --workspace --all-targets
+          cargo test --lib
+
+      - name: Build autotune crate
+        working-directory: autotune
+        run: cargo check --all-targets
